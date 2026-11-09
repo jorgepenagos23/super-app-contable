@@ -11,7 +11,7 @@ export const PaymentMethodBadge: React.FC<PaymentMethodBadgeProps> = ({ method }
 
   if (upper.includes('PUE')) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-extrabold bg-sky-100 text-sky-800 border border-sky-300 shadow-sm" title="Pago en Una sola Exhibición">
+      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-300 shadow-sm" title="Pago en Una sola Exhibición">
         PUE
       </span>
     );
@@ -19,7 +19,7 @@ export const PaymentMethodBadge: React.FC<PaymentMethodBadgeProps> = ({ method }
 
   if (upper.includes('PPD')) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300 shadow-sm" title="Pago en Parcialidades o Diferido">
+      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300 shadow-sm" title="Pago en Parcialidades o Diferido">
         PPD
       </span>
     );

@@ -43,7 +43,7 @@ export const ControlProveedoresModule: React.FC<ControlProveedoresModuleProps> =
         <div className="flex items-center gap-3">
           <button
             onClick={onBackToHub}
-            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-medium"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Volver al Menú</span>
@@ -51,13 +51,13 @@ export const ControlProveedoresModule: React.FC<ControlProveedoresModuleProps> =
           <div className="h-6 w-px bg-slate-200" />
           <div className="flex items-center gap-2">
             <Building2 className="w-5 h-5 text-purple-600" />
-            <h2 className="text-base font-black text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900">
               Directorio de Proveedores & Control de Cuentas por Pagar (CXP)
             </h2>
           </div>
         </div>
 
-        <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200 text-xs font-black">
+        <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200 text-xs font-semibold">
           {availableSuppliers.length} Proveedores Registrados
         </span>
       </div>
@@ -69,8 +69,8 @@ export const ControlProveedoresModule: React.FC<ControlProveedoresModuleProps> =
             <Building className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-xs text-slate-500 font-bold block">Total Proveedores:</span>
-            <span className="text-xl font-black text-slate-900">{availableSuppliers.length}</span>
+            <span className="text-xs text-slate-500 font-semibold block">Total Proveedores:</span>
+            <span className="text-xl font-semibold text-slate-900">{availableSuppliers.length}</span>
           </div>
         </div>
 
@@ -79,8 +79,8 @@ export const ControlProveedoresModule: React.FC<ControlProveedoresModuleProps> =
             <FileSpreadsheet className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-xs text-slate-500 font-bold block">Facturas Totales Procesadas:</span>
-            <span className="text-xl font-black text-slate-900">{totalFacturas}</span>
+            <span className="text-xs text-slate-500 font-semibold block">Facturas Totales Procesadas:</span>
+            <span className="text-xl font-semibold text-slate-900">{totalFacturas}</span>
           </div>
         </div>
 
@@ -89,8 +89,8 @@ export const ControlProveedoresModule: React.FC<ControlProveedoresModuleProps> =
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-xs text-slate-500 font-bold block">Estatus Fiscal:</span>
-            <span className="text-xs font-black text-emerald-600">RFCs Liquidados & Validados</span>
+            <span className="text-xs text-slate-500 font-semibold block">Estatus Fiscal:</span>
+            <span className="text-xs font-semibold text-emerald-600">RFCs Liquidados & Validados</span>
           </div>
         </div>
       </div>
@@ -99,7 +99,7 @@ export const ControlProveedoresModule: React.FC<ControlProveedoresModuleProps> =
       <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col gap-4">
         
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <h3 className="text-sm font-bold text-slate-900">Listado de Proveedores y Facturación Acumulada</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Listado de Proveedores y Facturación Acumulada</h3>
 
           <div className="relative min-w-[260px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -115,7 +115,7 @@ export const ControlProveedoresModule: React.FC<ControlProveedoresModuleProps> =
 
         <div className="overflow-x-auto rounded-2xl border border-slate-200">
           <table className="w-full text-left text-xs text-slate-700">
-            <thead className="bg-slate-100 text-slate-900 font-black border-b border-slate-200 uppercase text-[11px] tracking-wider">
+            <thead className="bg-slate-100 text-slate-900 font-semibold border-b border-slate-200 uppercase text-[11px] tracking-wider">
               <tr>
                 <th className="p-3.5">#</th>
                 <th className="p-3.5">Proveedor / Razón Social</th>
@@ -127,14 +127,14 @@ export const ControlProveedoresModule: React.FC<ControlProveedoresModuleProps> =
             <tbody className="divide-y divide-slate-100">
               {filtered.map((prov, index) => (
                 <tr key={index} className="hover:bg-purple-50/50 transition-colors">
-                  <td className="p-3.5 font-bold text-slate-400">{index + 1}</td>
-                  <td className="p-3.5 font-bold text-slate-900">{prov.nombre}</td>
+                  <td className="p-3.5 font-semibold text-slate-400">{index + 1}</td>
+                  <td className="p-3.5 font-semibold text-slate-900">{prov.nombre}</td>
                   <td className="p-3.5 font-mono text-slate-600">{prov.rfc || 'NO REGISTRADO'}</td>
-                  <td className="p-3.5 text-center font-black text-purple-700">{prov.count || 0} facturas</td>
+                  <td className="p-3.5 text-center font-semibold text-purple-700">{prov.count || 0} facturas</td>
                   <td className="p-3.5 text-right">
                     <button
                       onClick={() => onSelectProveedorForReconciliation(prov.rfc || prov.nombre)}
-                      className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-colors cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-medium text-xs transition-colors cursor-pointer"
                     >
                       Filtrar en Conciliación
                     </button>

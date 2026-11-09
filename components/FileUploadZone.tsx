@@ -11,6 +11,8 @@ interface FileUploadZoneProps {
   fileError?: string;
   totalParsedRows?: number;
   onClearFile?: () => void;
+  label?: string;
+  accentColor?: 'emerald' | 'indigo' | 'amber';
 }
 
 export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
@@ -21,7 +23,13 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
   fileError,
   totalParsedRows = 0,
   onClearFile,
+  label = 'Cargar auxiliares SAT (.xlsx / .csv)',
+  accentColor = 'emerald',
 }) => {
+  const hoverBorderClass = accentColor === 'indigo' ? 'hover:border-indigo-500' : accentColor === 'amber' ? 'hover:border-amber-500' : 'hover:border-emerald-500';
+  const hoverBgClass = accentColor === 'indigo' ? 'group-hover:bg-indigo-100' : accentColor === 'amber' ? 'group-hover:bg-amber-100' : 'group-hover:bg-emerald-100';
+  const hoverTextClass = accentColor === 'indigo' ? 'group-hover:text-indigo-700' : accentColor === 'amber' ? 'group-hover:text-amber-700' : 'group-hover:text-emerald-700';
+  const hoverBtnClass = accentColor === 'indigo' ? 'group-hover:bg-indigo-600' : accentColor === 'amber' ? 'group-hover:bg-amber-600' : 'group-hover:bg-emerald-600';
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const notifyFileSelect = (file: File) => {
@@ -83,7 +91,7 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
               if (onClearFile) onClearFile();
               if (fileInputRef.current) fileInputRef.current.value = '';
             }}
-            className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl hover:bg-slate-200 text-slate-500 transition-colors cursor-pointer"
             title="Cambiar archivo"
           >
             <X className="w-3.5 h-3.5" />
@@ -95,20 +103,20 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onClick={() => fileInputRef.current?.click()}
-          className="flex items-center justify-between p-2.5 bg-white border border-slate-200 hover:border-emerald-500 rounded-xl cursor-pointer hover:bg-slate-50/80 transition-all shadow-2xs group"
+          className={`flex items-center justify-between p-2.5 bg-white border border-slate-200 ${hoverBorderClass} rounded-xl cursor-pointer hover:bg-slate-50/80 transition-all shadow-2xs group`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-emerald-100 text-slate-600 group-hover:text-emerald-700 flex items-center justify-center transition-colors border border-slate-200 shrink-0">
+            <div className={`w-7 h-7 rounded-lg bg-slate-100 ${hoverBgClass} text-slate-600 ${hoverTextClass} flex items-center justify-center transition-colors border border-slate-200 shrink-0`}>
               <Upload className="w-3.5 h-3.5" />
             </div>
             <div className="min-w-0">
-              <span className="text-xs font-medium text-slate-800 group-hover:text-emerald-700 transition-colors block truncate">
-                Cargar auxiliares SAT (.xlsx / .csv)
+              <span className={`text-xs font-medium text-slate-800 ${hoverTextClass} transition-colors block truncate`}>
+                {label}
               </span>
             </div>
           </div>
 
-          <span className="px-3 py-1 rounded-lg bg-slate-900 group-hover:bg-emerald-600 text-white font-medium text-xs transition-colors shrink-0">
+          <span className={`px-3 py-1 rounded-lg bg-slate-900 ${hoverBtnClass} text-white font-medium text-xs transition-colors shrink-0`}>
             Examinar
           </span>
         </div>

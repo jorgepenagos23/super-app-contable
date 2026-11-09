@@ -68,7 +68,7 @@ export const AuditoriaSatModule: React.FC<AuditoriaSatModuleProps> = ({ onBackTo
         <div className="flex items-center gap-3">
           <button
             onClick={onBackToHub}
-            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-medium"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Volver al Menú</span>
@@ -76,13 +76,13 @@ export const AuditoriaSatModule: React.FC<AuditoriaSatModuleProps> = ({ onBackTo
           <div className="h-6 w-px bg-slate-200" />
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-blue-600" />
-            <h2 className="text-base font-black text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900">
               Auditoría CFDI & Validador EFOS 69-B del SAT
             </h2>
           </div>
         </div>
 
-        <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-200 text-xs font-black">
+        <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-200 text-xs font-semibold">
           Servicio SAT Activo
         </span>
       </div>
@@ -95,7 +95,7 @@ export const AuditoriaSatModule: React.FC<AuditoriaSatModuleProps> = ({ onBackTo
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
             <FileCheck className="w-5 h-5 text-blue-600" />
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Consulta y Validación de UUID</h3>
+              <h3 className="text-sm font-semibold text-slate-900">Consulta y Validación de UUID</h3>
               <p className="text-xs text-slate-500">Comprueba el estado del CFDI directamente contra elWebService del SAT.</p>
             </div>
           </div>
@@ -110,7 +110,7 @@ export const AuditoriaSatModule: React.FC<AuditoriaSatModuleProps> = ({ onBackTo
             />
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+              className="px-5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
             >
               <Search className="w-4 h-4" />
               <span>Validar en SAT</span>
@@ -121,8 +121,8 @@ export const AuditoriaSatModule: React.FC<AuditoriaSatModuleProps> = ({ onBackTo
           {searchResult ? (
             <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col gap-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-bold text-slate-500">{searchResult.uuid}</span>
-                <span className={`px-3 py-1 rounded-full text-xs font-black flex items-center gap-1 ${
+                <span className="text-xs font-mono font-semibold text-slate-500">{searchResult.uuid}</span>
+                <span className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 ${
                   searchResult.estadoSat === 'VIGENTE'
                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                     : 'bg-rose-100 text-rose-800 border border-rose-300'
@@ -135,19 +135,19 @@ export const AuditoriaSatModule: React.FC<AuditoriaSatModuleProps> = ({ onBackTo
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="bg-white p-3 rounded-xl border border-slate-200">
                   <span className="text-slate-400 font-semibold block">Emisor RFC:</span>
-                  <span className="font-bold text-slate-900">{searchResult.rfcEmisor}</span>
+                  <span className="font-semibold text-slate-900">{searchResult.rfcEmisor}</span>
                   <span className="block text-[11px] text-slate-500 truncate">{searchResult.nombreEmisor}</span>
                 </div>
                 <div className="bg-white p-3 rounded-xl border border-slate-200">
                   <span className="text-slate-400 font-semibold block">Monto Total CFDI:</span>
-                  <span className="font-black text-emerald-600 text-sm">{searchResult.total}</span>
+                  <span className="font-semibold text-emerald-600 text-sm">{searchResult.total}</span>
                   <span className="block text-[11px] text-slate-500">Fecha: {searchResult.fechaEmision}</span>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center justify-between">
                 <span>🛡️ Estatus Lista Negra EFOS: <strong>{searchResult.efosStatus}</strong></span>
-                <span className="font-bold text-blue-700">{searchResult.pacCertificador}</span>
+                <span className="font-semibold text-blue-700">{searchResult.pacCertificador}</span>
               </div>
             </div>
           ) : (
@@ -162,7 +162,7 @@ export const AuditoriaSatModule: React.FC<AuditoriaSatModuleProps> = ({ onBackTo
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
             <AlertOctagon className="w-5 h-5 text-rose-600" />
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Consulta Preventiva EFOS (Art. 69-B)</h3>
+              <h3 className="text-sm font-semibold text-slate-900">Consulta Preventiva EFOS (Art. 69-B)</h3>
               <p className="text-xs text-slate-500">Monitoreo contra el listado oficial publicado por el SAT.</p>
             </div>
           </div>
@@ -177,19 +177,19 @@ export const AuditoriaSatModule: React.FC<AuditoriaSatModuleProps> = ({ onBackTo
             />
             <button
               onClick={handleCheckRFC}
-              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-medium text-xs transition-colors cursor-pointer"
             >
               Consultar RFC
             </button>
           </div>
 
           <div className="flex flex-col gap-3 pt-2">
-            <span className="text-xs font-bold text-slate-700">Muestra de Lista Negra Registrada (SAT 2026):</span>
+            <span className="text-xs font-semibold text-slate-700">Muestra de Lista Negra Registrada (SAT 2026):</span>
             {efosSimulados.map((item, idx) => (
               <div key={idx} className="p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-xs flex flex-col gap-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-rose-900">{item.rfc}</span>
-                  <span className="px-2 py-0.5 rounded bg-rose-200 text-rose-900 text-[10px] font-black">{item.estatus}</span>
+                  <span className="font-mono font-semibold text-rose-900">{item.rfc}</span>
+                  <span className="px-2 py-0.5 rounded bg-rose-200 text-rose-900 text-[10px] font-semibold">{item.estatus}</span>
                 </div>
                 <span className="font-semibold text-slate-800 text-[11px]">{item.nombre}</span>
                 <span className="text-[10px] text-slate-500">Fecha publicación DOF: {item.fecha}</span>

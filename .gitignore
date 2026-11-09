@@ -39,3 +39,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Escritos y respuestas al SAT (datos personales / fiscales)
+/respuestas_sat/
+
+# Datos fiscales/financieros reales
+public/dcmv/
+public/Requerimientos_SAT/
+public/CONTPAQ.xlsx
+public/Compras_frog.XLSx
+separar_proveedores/
+.scratch_check9/
+respuestas_sat/

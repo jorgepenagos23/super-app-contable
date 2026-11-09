@@ -53,7 +53,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
               <Shield className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-black text-slate-900">Gestión de Usuarios y Permisos</h3>
+              <h3 className="text-base font-semibold text-slate-900">Gestión de Usuarios y Permisos</h3>
               <p className="text-xs text-slate-500">Control de usuarios con roles Administrador, Contador y Auditor</p>
             </div>
           </div>
@@ -73,12 +73,12 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
           {!isAdding ? (
             <div className="flex items-center justify-between bg-slate-50 p-4 rounded-2xl border border-slate-200">
               <div>
-                <span className="text-xs font-bold text-slate-900">¿Agregar un nuevo usuario a PARAL?</span>
+                <span className="text-xs font-semibold text-slate-900">¿Agregar un nuevo usuario a PARAL?</span>
                 <p className="text-xs text-slate-500 mt-0.5">Asigna roles específicos para limitar el acceso al cruce fiscal.</p>
               </div>
               <button
                 onClick={() => setIsAdding(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-950 text-white text-xs font-medium shadow transition-all cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Nuevo Usuario</span>
@@ -87,14 +87,14 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
           ) : (
             <form onSubmit={handleAddSubmit} className="bg-slate-50 p-5 rounded-2xl border border-emerald-300 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-emerald-800 flex items-center gap-1.5">
                   <UserPlus className="w-4 h-4" />
                   Registrar Nuevo Usuario
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsAdding(false)}
-                  className="text-xs text-slate-500 hover:text-slate-900 cursor-pointer font-semibold"
+                  className="text-xs text-slate-500 hover:text-slate-900 cursor-pointer font-medium"
                 >
                   Cancelar
                 </button>
@@ -108,7 +108,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Nombre Completo</label>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">Nombre Completo</label>
                   <input
                     type="text"
                     placeholder="Ej. Ana Martínez"
@@ -118,7 +118,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Correo Electrónico</label>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">Correo Electrónico</label>
                   <input
                     type="email"
                     placeholder="ana.martinez@paral.com.mx"
@@ -130,14 +130,14 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1">Rol de Usuario</label>
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">Rol de Usuario</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(['admin', 'contador', 'auditor'] as UserRole[]).map((r) => (
                     <button
                       key={r}
                       type="button"
                       onClick={() => setRole(r)}
-                      className={`py-2 px-3 rounded-lg border text-xs font-bold text-center transition-all cursor-pointer ${
+                      className={`py-2 px-3 rounded-xl border text-xs font-medium text-center transition-all cursor-pointer ${
                         role === r
                           ? 'border-emerald-600 bg-emerald-100 text-emerald-900'
                           : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
@@ -152,7 +152,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition-all cursor-pointer"
+                  className="px-4 py-2 bg-blue-900 hover:bg-blue-950 text-white text-xs font-medium rounded-xl shadow transition-all cursor-pointer"
                 >
                   Guardar Usuario
                 </button>
@@ -162,7 +162,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
 
           {/* User List Table */}
           <div className="space-y-3">
-            <h4 className="text-xs font-extrabold text-slate-500 uppercase tracking-wider">
+            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
               Usuarios Registrados en el Sistema ({users.length})
             </h4>
 
@@ -181,16 +181,16 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm ${
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-semibold text-sm ${
                         isCurrent ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-200 text-slate-700'
                       }`}>
                         {u.name.charAt(0).toUpperCase()}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-black text-slate-900">{u.name}</span>
+                          <span className="text-xs font-semibold text-slate-900">{u.name}</span>
                           {isCurrent && (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold border border-emerald-300">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold border border-emerald-300">
                               SESIÓN ACTUAL
                             </span>
                           )}
@@ -204,7 +204,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
                       <select
                         value={u.role}
                         onChange={(e) => updateUserRole(u.id, e.target.value as UserRole)}
-                        className={`text-xs font-bold rounded-lg px-2.5 py-1.5 border outline-none cursor-pointer ${roleInfo.badgeBg}`}
+                        className={`text-xs font-medium rounded-xl px-2.5 py-1.5 border outline-none cursor-pointer ${roleInfo.badgeBg}`}
                       >
                         <option value="admin">Administrador</option>
                         <option value="contador">Contador PARAL</option>
@@ -215,7 +215,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
                       {!isCurrent && (
                         <button
                           onClick={() => switchUser(u.id)}
-                          className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition-all cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium border border-slate-300 transition-all cursor-pointer"
                         >
                           Usar
                         </button>
@@ -225,7 +225,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
                       {users.length > 1 && !isCurrent && (
                         <button
                           onClick={() => deleteUser(u.id)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer"
+                          className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer"
                           title="Eliminar usuario"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -244,7 +244,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen
         <div className="px-6 py-4 border-t border-slate-100 bg-slate-50 flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-medium transition-all cursor-pointer"
           >
             Cerrar
           </button>

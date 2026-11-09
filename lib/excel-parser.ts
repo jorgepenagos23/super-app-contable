@@ -114,6 +114,25 @@ export async function parseExcelSAT(file: File): Promise<ParseExcelResult> {
             total = isNaN(parsedNumber) ? 0 : parsedNumber;
           }
 
+          // Campos fiscales adicionales, presentes en el reporte "XML" del SAT (SubTotal, Descuento,
+          // Total IEPS, IVA 16%, Retenido IVA, Retenido ISR): necesarios para calcular IVA acreditable
+          // e ISR deducible netos de NCR en el resumen fiscal mensual/anual.
+          const parseMoneyCol = (keys: string[]): number | undefined => {
+            const raw = getColumnValue(row, keys);
+            if (raw === undefined || raw === null || String(raw).trim() === '') return undefined;
+            if (typeof raw === 'number') return raw;
+            const parsed = parseFloat(String(raw).replace(/[^0-9.-]+/g, ''));
+            return isNaN(parsed) ? undefined : parsed;
+          };
+
+          const subtotal = parseMoneyCol(['subtotal', 'sub total']);
+          const descuento = parseMoneyCol(['descuento']);
+          const ieps = parseMoneyCol(['total ieps', 'ieps']);
+          const iva = parseMoneyCol(['iva 16%', 'iva trasladado', 'iva']);
+          const ivaOcho = parseMoneyCol(['iva 8%']);
+          const retencionIVA = parseMoneyCol(['retenido iva', 'iva retenido']);
+          const retencionISR = parseMoneyCol(['retenido isr', 'isr retenido']);
+
           const folio = String(getColumnValue(row, ['folio', 'folio interno', 'ref. factura', 'factura', 'docto']) || '').trim();
           const serie = String(getColumnValue(row, ['serie']) || '').trim();
           
@@ -132,6 +151,17 @@ export async function parseExcelSAT(file: File): Promise<ParseExcelResult> {
             getColumnValue(row, ['nombre emisor', 'nombre_emisor', 'nombreemisor', 'nombre del emisor', 'razon social emisor', 'nombre o razon social del emisor', 'nombre', 'proveedor']) || 'PROVEEDOR SAT'
           ).trim();
 
+          // RFC / Nombre del Receptor (la propia empresa, ej. PARAL o DCMV): se usa para la carátula
+          // del Papel de Trabajo Fiscal, no para el cruce (todas las filas del mismo archivo comparten
+          // el mismo receptor, así que basta con tomar el primero no vacío).
+          const rfcReceptor = String(
+            getColumnValue(row, ['rfc receptor', 'rfc_receptor', 'rfcreceptor', 'rfc del receptor']) || ''
+          ).trim();
+
+          const nombreReceptor = String(
+            getColumnValue(row, ['nombre receptor', 'nombre_receptor', 'nombrereceptor', 'nombre del receptor', 'razon social receptor']) || ''
+          ).trim();
+
           const rawFechaVal = getColumnValue(row, [
             'fecha de emision', 'fecha emision', 'fecha emisión', 'fecha_emision', 'fechaemision',
             'fecha comprobante', 'fecha del comprobante', 'fecha'
@@ -143,7 +173,7 @@ export async function parseExcelSAT(file: File): Promise<ParseExcelResult> {
           }
 
           const rawEstatus = String(
-            getColumnValue(row, ['estatus', 'estado', 'estatus comprobante', 'estado del comprobante', 'estado del cfdi', 'estatus del cfdi']) || 'Vigente'
+            getColumnValue(row, ['estatus', 'estado', 'estado sat', 'estatus sat', 'estatus comprobante', 'estado del comprobante', 'estado del cfdi', 'estatus del cfdi']) || 'Vigente'
           ).trim();
 
           let estatus = 'Vigente';
@@ -159,16 +189,41 @@ export async function parseExcelSAT(file: File): Promise<ParseExcelResult> {
           if (metodoPago.includes('PUE')) metodoPago = 'PUE';
           else if (metodoPago.includes('PPD')) metodoPago = 'PPD';
 
+          const tipoComprobante = String(
+            getColumnValue(row, ['tipo comprobante', 'tipocomprobante', 'tipo']) || ''
+          ).trim();
+
+          const usoCFDI = String(
+            getColumnValue(row, ['uso cfdi', 'usocfdi', 'uso de cfdi']) || ''
+          ).trim();
+
+          // Nota de Crédito (Egreso) o CFDI de Devoluciones/Descuentos/Bonificaciones (G02): se trata como descuento.
+          const esNotaCredito = tipoComprobante.toUpperCase() === 'E' || tipoComprobante.toLowerCase().includes('notacredito') || tipoComprobante.toLowerCase().includes('nota de credito');
+          const esDevolucionBonificacion = usoCFDI.trim().toUpperCase().startsWith('G02');
+
           facturas.push({
             uuid,
             rfcEmisor,
             nombreEmisor,
+            rfcReceptor: rfcReceptor || undefined,
+            nombreReceptor: nombreReceptor || undefined,
             fecha,
             total,
+            subtotal,
+            iva,
+            ivaOcho,
+            descuento,
+            ieps,
+            retencionIVA,
+            retencionISR,
             estatus,
             metodoPago,
             folio,
             serie,
+            tipoComprobante,
+            usoCFDI,
+            esNotaCredito,
+            esDevolucionBonificacion,
           });
         }
 

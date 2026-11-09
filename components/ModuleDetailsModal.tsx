@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { X, CheckCircle2, ArrowRight, ShieldCheck, FileText, Database, Scale, Info } from 'lucide-react';
-import { ModuleId } from './AccountantHub';
+import { ModuleId } from './SideNav';
 
 export interface ModuleDetailItem {
   id: ModuleId;
@@ -42,16 +42,16 @@ export const ModuleDetailsModal: React.FC<ModuleDetailsModalProps> = ({
               <Info className="w-5 h-5 text-emerald-400" />
             </div>
             <div>
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block">
+              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest block">
                 Ficha Técnica del Módulo
               </span>
-              <h3 className="text-lg font-black text-white">{moduleDetail.title}</h3>
+              <h3 className="text-lg font-semibold text-white">{moduleDetail.title}</h3>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl bg-blue-950 hover:bg-blue-900 text-blue-200 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -62,7 +62,7 @@ export const ModuleDetailsModal: React.FC<ModuleDetailsModalProps> = ({
           
           {/* Subtítulo & Descripción */}
           <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <span className="font-bold text-slate-900 block text-sm mb-1">{moduleDetail.subtitle}</span>
+            <span className="font-semibold text-slate-900 block text-sm mb-1">{moduleDetail.subtitle}</span>
             <p className="text-slate-600 leading-relaxed">{moduleDetail.description}</p>
           </div>
 
@@ -77,7 +77,7 @@ export const ModuleDetailsModal: React.FC<ModuleDetailsModalProps> = ({
             
             {/* Insumos / Entradas */}
             <div className="p-4 rounded-xl border border-slate-200 bg-white">
-              <span className="font-extrabold text-slate-900 uppercase text-[11px] tracking-wider flex items-center gap-1.5 mb-2.5 text-slate-800">
+              <span className="font-semibold text-slate-900 uppercase text-[11px] tracking-wider flex items-center gap-1.5 mb-2.5 text-slate-800">
                 <Database className="w-3.5 h-3.5 text-slate-600" />
                 Insumos & Datos Requeridos:
               </span>
@@ -93,7 +93,7 @@ export const ModuleDetailsModal: React.FC<ModuleDetailsModalProps> = ({
 
             {/* Entregables / Salidas */}
             <div className="p-4 rounded-xl border border-slate-200 bg-white">
-              <span className="font-extrabold text-slate-900 uppercase text-[11px] tracking-wider flex items-center gap-1.5 mb-2.5 text-slate-800">
+              <span className="font-semibold text-slate-900 uppercase text-[11px] tracking-wider flex items-center gap-1.5 mb-2.5 text-slate-800">
                 <FileText className="w-3.5 h-3.5 text-slate-600" />
                 Entregables & Papeles de Trabajo:
               </span>
@@ -111,7 +111,7 @@ export const ModuleDetailsModal: React.FC<ModuleDetailsModalProps> = ({
 
           {/* Funciones Clave */}
           <div className="flex flex-col gap-2">
-            <span className="font-extrabold text-slate-900 uppercase text-[11px] tracking-wider">
+            <span className="font-semibold text-slate-900 uppercase text-[11px] tracking-wider">
               Capacidades y Automatizaciones Integradas:
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -135,7 +135,7 @@ export const ModuleDetailsModal: React.FC<ModuleDetailsModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium text-xs transition-colors cursor-pointer"
             >
               Cerrar
             </button>
@@ -144,7 +144,7 @@ export const ModuleDetailsModal: React.FC<ModuleDetailsModalProps> = ({
                 onClose();
                 onConfirmOpenModule(moduleDetail.id);
               }}
-              className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white font-extrabold text-xs transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-medium text-xs transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
             >
               <span>Abrir Módulo</span>
               <ArrowRight className="w-3.5 h-3.5" />

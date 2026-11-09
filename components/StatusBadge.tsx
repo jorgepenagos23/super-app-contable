@@ -13,7 +13,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, showIcon = tru
 
   if (isCancelled) {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-700 border border-rose-300 shadow-sm animate-pulse">
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-300 shadow-sm animate-pulse">
         {showIcon && <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />}
         <span>CANCELADO</span>
       </span>
@@ -21,7 +21,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, showIcon = tru
   }
 
   return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-sm">
+    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-sm">
       {showIcon && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
       <span>VIGENTE</span>
     </span>

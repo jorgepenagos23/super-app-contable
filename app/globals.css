@@ -1,8 +1,142 @@
 @import "tailwindcss";
 
+/* Paleta institucional Grupo MV (helpdesk/frontend/BrandPaletteKit.vue).
+   Se redefinen las escalas blue y emerald para que todo el UI use la marca. */
+@theme {
+  --color-brand-orange: #EF8D27;
+  --color-brand-orange-dark: #C96F13;
+
+  --color-blue-50: #EEF4FB;
+  --color-blue-100: #DCEAFE;
+  --color-blue-200: #BFD6F2;
+  --color-blue-300: #8FB4E0;
+  --color-blue-400: #5A8DCB;
+  --color-blue-500: #2A75B6;
+  --color-blue-600: #2E66AE;
+  --color-blue-700: #2A5A9E;
+  --color-blue-800: #25539A;
+  --color-blue-900: #224F91;
+  --color-blue-950: #0F2038;
+
+  --color-emerald-50: #F0F9EC;
+  --color-emerald-100: #DDF1D5;
+  --color-emerald-200: #BCE3AC;
+  --color-emerald-300: #8FCF77;
+  --color-emerald-400: #5DB63E;
+  --color-emerald-500: #3AA21F;
+  --color-emerald-600: #2D9615;
+  --color-emerald-700: #268012;
+  --color-emerald-800: #1E660E;
+  --color-emerald-900: #174D0B;
+
+  /* Homologación: todo el UI usa la misma paleta (indigo/teal/sky -> azul institucional, rose/red -> rojo, amber/orange -> naranja) */
+  --color-indigo-50: #EEF4FB;
+  --color-indigo-100: #DCEAFE;
+  --color-indigo-200: #BFD6F2;
+  --color-indigo-300: #8FB4E0;
+  --color-indigo-400: #5A8DCB;
+  --color-indigo-500: #2A75B6;
+  --color-indigo-600: #2E66AE;
+  --color-indigo-700: #2A5A9E;
+  --color-indigo-800: #25539A;
+  --color-indigo-900: #224F91;
+  --color-indigo-950: #0F2038;
+  --color-teal-50: #EEF4FB;
+  --color-teal-100: #DCEAFE;
+  --color-teal-200: #BFD6F2;
+  --color-teal-300: #8FB4E0;
+  --color-teal-400: #5A8DCB;
+  --color-teal-500: #2A75B6;
+  --color-teal-600: #2E66AE;
+  --color-teal-700: #2A5A9E;
+  --color-teal-800: #25539A;
+  --color-teal-900: #224F91;
+  --color-teal-950: #0F2038;
+  --color-sky-50: #EEF4FB;
+  --color-sky-100: #DCEAFE;
+  --color-sky-200: #BFD6F2;
+  --color-sky-300: #8FB4E0;
+  --color-sky-400: #5A8DCB;
+  --color-sky-500: #2A75B6;
+  --color-sky-600: #2E66AE;
+  --color-sky-700: #2A5A9E;
+  --color-sky-800: #25539A;
+  --color-sky-900: #224F91;
+  --color-sky-950: #0F2038;
+  --color-cyan-50: #EEF4FB;
+  --color-cyan-100: #DCEAFE;
+  --color-cyan-200: #BFD6F2;
+  --color-cyan-300: #8FB4E0;
+  --color-cyan-400: #5A8DCB;
+  --color-cyan-500: #2A75B6;
+  --color-cyan-600: #2E66AE;
+  --color-cyan-700: #2A5A9E;
+  --color-cyan-800: #25539A;
+  --color-cyan-900: #224F91;
+  --color-cyan-950: #0F2038;
+  --color-rose-50: #FEF2F2;
+  --color-rose-100: #FDE3E4;
+  --color-rose-200: #FBC6C8;
+  --color-rose-300: #F59A9E;
+  --color-rose-400: #EC5C63;
+  --color-rose-500: #E0343C;
+  --color-rose-600: #D4171F;
+  --color-rose-700: #B01219;
+  --color-rose-800: #8E1017;
+  --color-rose-900: #6F0E13;
+  --color-rose-950: #450609;
+  --color-red-50: #FEF2F2;
+  --color-red-100: #FDE3E4;
+  --color-red-200: #FBC6C8;
+  --color-red-300: #F59A9E;
+  --color-red-400: #EC5C63;
+  --color-red-500: #E0343C;
+  --color-red-600: #D4171F;
+  --color-red-700: #B01219;
+  --color-red-800: #8E1017;
+  --color-red-900: #6F0E13;
+  --color-red-950: #450609;
+  --color-amber-50: #FFF6EA;
+  --color-amber-100: #FDE6C8;
+  --color-amber-200: #FACF98;
+  --color-amber-300: #F5B25F;
+  --color-amber-400: #F19E3E;
+  --color-amber-500: #EF8D27;
+  --color-amber-600: #C96F13;
+  --color-amber-700: #B45309;
+  --color-amber-800: #8F420A;
+  --color-amber-900: #74370D;
+  --color-amber-950: #431D05;
+  --color-orange-50: #FFF6EA;
+  --color-orange-100: #FDE6C8;
+  --color-orange-200: #FACF98;
+  --color-orange-300: #F5B25F;
+  --color-orange-400: #F19E3E;
+  --color-orange-500: #EF8D27;
+  --color-orange-600: #C96F13;
+  --color-orange-700: #B45309;
+  --color-orange-800: #8F420A;
+  --color-orange-900: #74370D;
+  --color-orange-950: #431D05;
+  --color-yellow-50: #FFF6EA;
+  --color-yellow-100: #FDE6C8;
+  --color-yellow-200: #FACF98;
+  --color-yellow-300: #F5B25F;
+  --color-yellow-400: #F19E3E;
+  --color-yellow-500: #EF8D27;
+  --color-yellow-600: #C96F13;
+  --color-yellow-700: #B45309;
+  --color-yellow-800: #8F420A;
+  --color-yellow-900: #74370D;
+  --color-yellow-950: #431D05;
+
+  --font-sans: var(--font-inter), 'Segoe UI', system-ui, sans-serif;
+  --font-display: var(--font-sora), 'Segoe UI', system-ui, sans-serif;
+}
+
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 antialiased font-sans min-h-screen selection:bg-emerald-200 selection:text-emerald-900;
+    @apply bg-slate-50 text-slate-900 antialiased font-sans min-h-screen selection:bg-brand-orange/30 selection:text-blue-950;
   }
 }
 
@@ -24,3 +158,7 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* Responsive base: sin scroll horizontal de página, imágenes y tablas contenidas */
+html, body { overflow-x: hidden; }
+img { max-width: 100%; }

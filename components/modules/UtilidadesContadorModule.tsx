@@ -48,7 +48,7 @@ export const UtilidadesContadorModule: React.FC<UtilidadesContadorModuleProps> =
         <div className="flex items-center gap-3">
           <button
             onClick={onBackToHub}
-            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer flex items-center gap-1.5 text-xs font-medium"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Volver al Menú</span>
@@ -56,13 +56,13 @@ export const UtilidadesContadorModule: React.FC<UtilidadesContadorModuleProps> =
           <div className="h-6 w-px bg-slate-200" />
           <div className="flex items-center gap-2">
             <Wrench className="w-5 h-5 text-slate-700" />
-            <h2 className="text-base font-black text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900">
               Utilidades Financieras & Herramientas Rápidas del Contador
             </h2>
           </div>
         </div>
 
-        <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-300 text-xs font-black">
+        <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold">
           Índices & Indicadores 2026
         </span>
       </div>
@@ -75,42 +75,42 @@ export const UtilidadesContadorModule: React.FC<UtilidadesContadorModuleProps> =
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
             <TrendingUp className="w-5 h-5 text-emerald-600" />
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Recargos y Mora SAT (CFF)</h3>
+              <h3 className="text-sm font-semibold text-slate-900">Recargos y Mora SAT (CFF)</h3>
               <p className="text-xs text-slate-500">Cálculo de recargos por extemporaneidad</p>
             </div>
           </div>
 
           <div className="flex flex-col gap-3 text-xs">
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Monto Histórico ($):</label>
+              <label className="font-semibold text-slate-700 block mb-1">Monto Histórico ($):</label>
               <input
                 type="number"
                 value={montoContributivo}
                 onChange={(e) => setMontoContributivo(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-mono font-bold text-slate-900"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-mono font-semibold text-slate-900"
               />
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Meses de Extemporaneidad:</label>
+              <label className="font-semibold text-slate-700 block mb-1">Meses de Extemporaneidad:</label>
               <input
                 type="number"
                 value={mesesMora}
                 onChange={(e) => setMesesMora(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-semibold text-slate-900"
               />
             </div>
 
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex flex-col gap-1.5 mt-2">
               <div className="flex justify-between">
                 <span>Tasa Recargo Mensual:</span>
-                <span className="font-bold">1.47%</span>
+                <span className="font-semibold">1.47%</span>
               </div>
               <div className="flex justify-between">
                 <span>Total Recargos:</span>
-                <span className="font-bold font-mono text-emerald-700">${recargosCalculados.toFixed(2)}</span>
+                <span className="font-semibold font-mono text-emerald-700">${recargosCalculados.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between border-t border-emerald-200 pt-1 font-black text-sm">
+              <div className="flex justify-between border-t border-emerald-200 pt-1 font-semibold text-sm">
                 <span>Monto a Pagar:</span>
                 <span className="font-mono text-emerald-900">${montoActualizado.toFixed(2)}</span>
               </div>
@@ -123,7 +123,7 @@ export const UtilidadesContadorModule: React.FC<UtilidadesContadorModuleProps> =
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
             <Globe className="w-5 h-5 text-blue-600" />
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Tipo de Cambio DOF / Banxico</h3>
+              <h3 className="text-sm font-semibold text-slate-900">Tipo de Cambio DOF / Banxico</h3>
               <p className="text-xs text-slate-500">Indicadores de divisas para contabilidad</p>
             </div>
           </div>
@@ -131,26 +131,26 @@ export const UtilidadesContadorModule: React.FC<UtilidadesContadorModuleProps> =
           <div className="flex flex-col gap-3 text-xs">
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
               <div>
-                <span className="font-bold text-slate-900 block">Dólar Americano (USD / MXN)</span>
+                <span className="font-semibold text-slate-900 block">Dólar Americano (USD / MXN)</span>
                 <span className="text-[11px] text-slate-500">Diario Oficial de la Federación</span>
               </div>
-              <span className="text-lg font-black font-mono text-blue-700">$17.8542</span>
+              <span className="text-lg font-semibold font-mono text-blue-700">$17.8542</span>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
               <div>
-                <span className="font-bold text-slate-900 block">Euro (EUR / MXN)</span>
+                <span className="font-semibold text-slate-900 block">Euro (EUR / MXN)</span>
                 <span className="text-[11px] text-slate-500">Banco de México FIX</span>
               </div>
-              <span className="text-lg font-black font-mono text-purple-700">$19.4210</span>
+              <span className="text-lg font-semibold font-mono text-purple-700">$19.4210</span>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
               <div>
-                <span className="font-bold text-slate-900 block">Unidad de Medida (UMA 2026)</span>
+                <span className="font-semibold text-slate-900 block">Unidad de Medida (UMA 2026)</span>
                 <span className="text-[11px] text-slate-500">Diaria / Mensual</span>
               </div>
-              <span className="text-sm font-black font-mono text-slate-800">$113.14 / $3,440.50</span>
+              <span className="text-sm font-semibold font-mono text-slate-800">$113.14 / $3,440.50</span>
             </div>
           </div>
         </div>
@@ -160,14 +160,14 @@ export const UtilidadesContadorModule: React.FC<UtilidadesContadorModuleProps> =
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
             <CheckCircle2 className="w-5 h-5 text-indigo-600" />
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Validador de Sintaxis RFC</h3>
+              <h3 className="text-sm font-semibold text-slate-900">Validador de Sintaxis RFC</h3>
               <p className="text-xs text-slate-500">Verificación de longitud y algoritmo</p>
             </div>
           </div>
 
           <div className="flex flex-col gap-3 text-xs">
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Ingresa RFC (PF o PM):</label>
+              <label className="font-semibold text-slate-700 block mb-1">Ingresa RFC (PF o PM):</label>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -178,7 +178,7 @@ export const UtilidadesContadorModule: React.FC<UtilidadesContadorModuleProps> =
                 />
                 <button
                   onClick={validateRFC}
-                  className="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold cursor-pointer hover:bg-indigo-700"
+                  className="px-3 py-2 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-medium cursor-pointer hover:bg-blue-900 hover:bg-blue-950"
                 >
                   Validar
                 </button>

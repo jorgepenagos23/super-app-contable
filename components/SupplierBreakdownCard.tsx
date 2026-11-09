@@ -6,7 +6,7 @@ import { InvoiceAuditModal } from './InvoiceAuditModal';
 import { SupplierConfigModal } from './SupplierConfigModal';
 import { useSupplierProfiles } from '@/hooks/useSupplierProfiles';
 import { getSupplierBrandLogo } from '@/lib/supplier-logos';
-import { Building2, ChevronDown, ChevronUp, FileCheck, Eye, CheckCircle2, Edit3, Image as ImageIcon } from 'lucide-react';
+import { Building2, ChevronDown, ChevronUp, FileCheck, Eye, CheckCircle2, Edit3, Image as ImageIcon, XCircle } from 'lucide-react';
 
 interface SupplierGroup {
   nombreEmisor: string;
@@ -15,6 +15,8 @@ interface SupplierGroup {
   montoTotalSAT: number;
   montoTotalERP: number;
   diferenciaTotal: number;
+  facturasCompaqCount: number;
+  montoTotalCompaq: number;
   porcentajeDelTotal: number;
   items: ItemConciliado[];
 }
@@ -50,6 +52,10 @@ export const SupplierBreakdownCard: React.FC<SupplierBreakdownCardProps> = ({
       existing.montoTotalSAT += item.totalSAT;
       existing.montoTotalERP += item.totalERP;
       existing.diferenciaTotal += item.diferencia;
+      if (item.matchCompaq) {
+        existing.facturasCompaqCount += 1;
+        existing.montoTotalCompaq += item.totalCompaq || 0;
+      }
       existing.items.push(item);
     } else {
       mapProveedores.set(key, {
@@ -59,6 +65,8 @@ export const SupplierBreakdownCard: React.FC<SupplierBreakdownCardProps> = ({
         montoTotalSAT: item.totalSAT,
         montoTotalERP: item.totalERP,
         diferenciaTotal: item.diferencia,
+        facturasCompaqCount: item.matchCompaq ? 1 : 0,
+        montoTotalCompaq: item.matchCompaq ? (item.totalCompaq || 0) : 0,
         porcentajeDelTotal: 0,
         items: [item],
       });
@@ -90,12 +98,14 @@ export const SupplierBreakdownCard: React.FC<SupplierBreakdownCardProps> = ({
 
   const montoTotalERPConciliadas = conciliadas.reduce((acc, i) => acc + i.totalERP, 0);
   const diferenciaTotalConciliadas = Math.abs(montoTotalConciliadas - montoTotalERPConciliadas);
+  const facturasConCompaq = conciliadas.filter((i) => i.matchCompaq);
+  const montoTotalCompaqConciliadas = facturasConCompaq.reduce((acc, i) => acc + (i.totalCompaq || 0), 0);
 
   const formatCurrency = (val: number) =>
     new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(val);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm my-6">
+    <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm my-6">
       
       {/* Modal de Auditoría Crítica por Factura */}
       <InvoiceAuditModal
@@ -121,7 +131,7 @@ export const SupplierBreakdownCard: React.FC<SupplierBreakdownCardProps> = ({
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-950 text-xs font-medium border border-blue-200 flex items-center gap-1.5 w-fit">
               <CheckCircle2 className="w-3.5 h-3.5 text-blue-900" />
-              Compras Conciliadas SAT vs FROG ERP
+              Compras Conciliadas SAT vs FROG vs CONPAQ
             </span>
             <button
               onClick={() => setEditingSupplierKey(proveedoresList[0]?.rfcEmisor || proveedoresList[0]?.nombreEmisor || '')}
@@ -138,24 +148,29 @@ export const SupplierBreakdownCard: React.FC<SupplierBreakdownCardProps> = ({
             Conciliaciones por Proveedor
           </h3>
           <p className="text-xs text-slate-500 mt-0.5 font-normal">
-            Muestra únicamente las facturas del SAT amarradas y conciliadas contra recepciones del ERP de Grupo MV.
+            Muestra únicamente las facturas del SAT amarradas y conciliadas contra recepciones de FROG (Grupo MV), e indica si además fueron localizadas en el auxiliar contable de CONPAQ.
           </p>
         </div>
 
         <div className="flex items-center gap-4 bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200 shadow-2xs flex-wrap sm:flex-nowrap">
           <div className="text-right border-b sm:border-b-0 sm:border-r border-slate-200 pb-2 sm:pb-0 sm:pr-4">
             <span className="text-[10px] uppercase font-normal text-slate-600 block">SAT</span>
-            <span className="text-base font-black text-slate-950">{formatCurrency(montoTotalConciliadas)}</span>
+            <span className="text-base font-semibold text-slate-950">{formatCurrency(montoTotalConciliadas)}</span>
           </div>
 
           <div className="text-right border-b sm:border-b-0 sm:border-r border-slate-200 pb-2 sm:pb-0 sm:pr-4">
             <span className="text-[10px] uppercase font-normal text-blue-900 block">FROG</span>
-            <span className="text-base font-black text-blue-950">{formatCurrency(montoTotalERPConciliadas)}</span>
+            <span className="text-base font-semibold text-blue-950">{formatCurrency(montoTotalERPConciliadas)}</span>
+          </div>
+
+          <div className="text-right border-b sm:border-b-0 sm:border-r border-slate-200 pb-2 sm:pb-0 sm:pr-4">
+            <span className="text-[10px] uppercase font-normal text-indigo-700 block">CONPAQ</span>
+            <span className="text-base font-semibold text-indigo-800">{formatCurrency(montoTotalCompaqConciliadas)}</span>
           </div>
 
           <div className="text-right">
             <span className="text-[10px] uppercase font-normal text-slate-600 block">Diferencia</span>
-            <span className={`text-base font-black ${diferenciaTotalConciliadas > 1.00 ? 'text-rose-600' : 'text-slate-800'}`}>
+            <span className={`text-base font-semibold ${diferenciaTotalConciliadas > 1.00 ? 'text-rose-600' : 'text-slate-800'}`}>
               {formatCurrency(diferenciaTotalConciliadas)}
             </span>
           </div>
@@ -250,7 +265,7 @@ export const SupplierBreakdownCard: React.FC<SupplierBreakdownCardProps> = ({
                 </div>
 
                 {/* Métricas Exclusivas de Conciliación SAT vs FROG */}
-                <div className="flex items-center gap-6 justify-between sm:justify-end shrink-0">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 justify-between sm:justify-end sm:shrink-0">
                   
                   {/* Facturas Conciliadas */}
                   <div className="text-right">
@@ -264,7 +279,7 @@ export const SupplierBreakdownCard: React.FC<SupplierBreakdownCardProps> = ({
                   {/* SAT Conciliado (MONTO EN NEGRITA) */}
                   <div className="text-right min-w-[100px]">
                     <span className="text-[10px] font-normal text-slate-500 uppercase block">SAT</span>
-                    <span className="text-xs font-black text-slate-900">
+                    <span className="text-xs font-semibold text-slate-900">
                       {formatCurrency(prov.montoTotalSAT)}
                     </span>
                   </div>
@@ -272,15 +287,25 @@ export const SupplierBreakdownCard: React.FC<SupplierBreakdownCardProps> = ({
                   {/* FROG ERP Conciliado (MONTO EN NEGRITA) */}
                   <div className="text-right min-w-[100px]">
                     <span className="text-[10px] font-normal text-blue-900 uppercase block">FROG</span>
-                    <span className="text-xs font-black text-blue-950">
+                    <span className="text-xs font-semibold text-blue-950">
                       {formatCurrency(prov.montoTotalERP)}
+                    </span>
+                  </div>
+
+                  {/* CONPAQ Conciliado (MONTO EN NEGRITA) */}
+                  <div className="text-right min-w-[100px]">
+                    <span className="text-[10px] font-normal text-indigo-700 uppercase block">
+                      CONPAQ ({prov.facturasCompaqCount}/{prov.facturasCount})
+                    </span>
+                    <span className="text-xs font-semibold text-indigo-800">
+                      {formatCurrency(prov.montoTotalCompaq)}
                     </span>
                   </div>
 
                   {/* Diferencia (EN ROJO SI ES MAYOR A 1 PESO) */}
                   <div className="text-right min-w-[90px]">
                     <span className="text-[10px] font-normal text-slate-500 uppercase block">Diferencia</span>
-                    <span className={`text-xs font-black ${prov.diferenciaTotal > 1.00 ? 'text-rose-600' : 'text-slate-600'}`}>
+                    <span className={`text-xs font-semibold ${prov.diferenciaTotal > 1.00 ? 'text-rose-600' : 'text-slate-600'}`}>
                       {formatCurrency(prov.diferenciaTotal)}
                     </span>
                   </div>
@@ -306,7 +331,7 @@ export const SupplierBreakdownCard: React.FC<SupplierBreakdownCardProps> = ({
                       Facturas conciliadas de {prov.nombreEmisor}:
                     </span>
                     <span className="text-[10px] font-normal text-blue-900 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
-                      Haga clic en cualquier renglón para auditar la factura en FROG ERP
+                      Haga clic en cualquier renglón para auditar la factura en FROG
                     </span>
                   </div>
 
@@ -319,30 +344,51 @@ export const SupplierBreakdownCard: React.FC<SupplierBreakdownCardProps> = ({
                           <th className="px-3 py-2">Método</th>
                           <th className="px-3 py-2 text-right">SAT</th>
                           <th className="px-3 py-2 text-right">FROG</th>
+                          <th className="px-3 py-2 text-center">CONPAQ</th>
                           <th className="px-3 py-2 text-right">Diferencia</th>
                           <th className="px-3 py-2 text-center">Auditar</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-200 bg-white">
-                        {prov.items.map((fact, fIdx) => (
+                        {prov.items.map((fact, fIdx) => {
+                          const esDescuento = Boolean(fact.esNotaCredito || fact.esDevolucionBonificacion);
+                          return (
                           <tr
-                            key={fact.uuid || fIdx}
+                            key={`${fact.uuid || 'sin-uuid'}-${fIdx}`}
                             onClick={() => setSelectedAuditInvoice(fact)}
                             className="hover:bg-slate-100/80 transition-colors cursor-pointer group font-normal"
                           >
                             <td className="px-3 py-2 font-mono text-[11px] text-slate-800">
                               {fact.uuid}
+                              {esDescuento && (
+                                <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-rose-100 text-rose-700 border border-rose-200 align-middle">
+                                  NCR · Descuento (G02)
+                                </span>
+                              )}
                             </td>
                             <td className="px-3 py-2">{fact.fechaSAT || 'N/A'}</td>
                             <td className="px-3 py-2">{fact.metodoPagoSAT}</td>
                             {/* MONTOS EN NEGRITA EN LA TABLA */}
-                            <td className="px-3 py-2 text-right font-black text-slate-900">
+                            <td className={`px-3 py-2 text-right font-semibold ${esDescuento ? 'text-rose-600' : 'text-slate-900'}`}>
                               {formatCurrency(fact.totalSAT)}
                             </td>
-                            <td className="px-3 py-2 text-right font-black text-blue-950">
+                            <td className="px-3 py-2 text-right font-semibold text-blue-950">
                               {formatCurrency(fact.totalERP)}
                             </td>
-                            <td className={`px-3 py-2 text-right font-black ${fact.diferencia > 1.00 ? 'text-rose-600' : 'text-slate-700'}`}>
+                            <td className="px-3 py-2 text-center">
+                              {fact.matchCompaq ? (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-normal bg-indigo-100 text-indigo-800 border border-indigo-200">
+                                  <CheckCircle2 className="w-3 h-3 text-indigo-600" />
+                                  {formatCurrency(fact.totalCompaq || 0)}
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-normal bg-slate-100 text-slate-500 border border-slate-200 opacity-80">
+                                  <XCircle className="w-3 h-3 text-slate-400" />
+                                  No Encontrado
+                                </span>
+                              )}
+                            </td>
+                            <td className={`px-3 py-2 text-right font-semibold ${fact.diferencia > 1.00 ? 'text-rose-600' : 'text-slate-700'}`}>
                               {formatCurrency(fact.diferencia)}
                             </td>
                             <td className="px-3 py-2 text-center">
@@ -358,7 +404,8 @@ export const SupplierBreakdownCard: React.FC<SupplierBreakdownCardProps> = ({
                               </button>
                             </td>
                           </tr>
-                        ))}
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
