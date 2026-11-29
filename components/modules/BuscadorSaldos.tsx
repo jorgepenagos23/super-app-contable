@@ -23,7 +23,7 @@ const BUCKETS = [
   { id: 'm90', label: 'Más de 90', min: 91, max: Infinity, barra: 'bg-red-800' },
 ] as const;
 
-interface Doc { tipo: TipoDoc; origen: string | null; ref: string; udn: string; fecha: string; vence: string; dias: number; original: number; saldo: number }
+interface Doc { tipo: TipoDoc; origen: string | null; ref: string; cliente: string; udn: string; fecha: string; vence: string; dias: number; original: number; saldo: number }
 
 const referenciaCorta = (r: string) => (r.includes('/') ? r.split('/').pop()! : r);
 
@@ -49,9 +49,9 @@ export const BuscadorSaldos: React.FC<{ empresa: Empresa; inicial?: ClienteResum
   const [q, setQ] = useState('');
   const [abierto, setAbierto] = useState(false);
   const [activo, setActivo] = useState(0);
-  const [cliente, setCliente] = useState<ClienteResumen | null>(null);
-  const [filas, setFilas] = useState<Fila[] | null>(null);
-  const [cargandoDet, setCargandoDet] = useState(false);
+  const [seleccionados, setSeleccionados] = useState<ClienteResumen[]>([]);
+  const [filasPorCod, setFilasPorCod] = useState<Record<string, Fila[]>>({});
+  const [pendientes, setPendientes] = useState(0);
   const [errorDet, setErrorDet] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
@@ -82,25 +82,35 @@ export const BuscadorSaldos: React.FC<{ empresa: Empresa; inicial?: ClienteResum
 
   const sugerencias = useMemo(() => {
     if (!catalogo) return [];
-    if (!tokens.length) return [...catalogo].filter((c) => c.vencido > 0).sort((a, b) => b.vencido - a.vencido).slice(0, 8);
+    const yaElegidos = new Set(seleccionados.map((s) => s.codigo));
+    const libres = catalogo.filter((c) => !yaElegidos.has(c.codigo));
+    if (!tokens.length) return libres.filter((c) => c.vencido > 0).sort((a, b) => b.vencido - a.vencido).slice(0, 8);
     const empieza = (c: ClienteResumen) => (norm(c.nombre).startsWith(tokens[0]) || c.codigo.startsWith(tokens[0]) ? 0 : 1);
-    return catalogo
+    return libres
       .filter((c) => { const t = `${norm(c.nombre)} ${c.codigo}`; return tokens.every((k) => t.includes(k)); })
       .sort((a, b) => empieza(a) - empieza(b) || b.saldo - a.saldo)
       .slice(0, 8);
-  }, [catalogo, tokens]);
+  }, [catalogo, tokens, seleccionados]);
 
+  // Agrega un cliente a la consulta; los ya elegidos conservan sus datos.
   const elegir = async (c: ClienteResumen) => {
-    setCliente(c); setQ(c.nombre); setAbierto(false);
-    setCargandoDet(true); setErrorDet(null); setFilas(null);
+    if (seleccionados.some((s) => s.codigo === c.codigo)) return;
+    setSeleccionados((prev) => [...prev, c]);
+    setQ(''); setAbierto(false); setErrorDet(null);
+    if (filasPorCod[c.codigo]) return;
+    setPendientes((n) => n + 1);
     try {
-      setFilas(await consultarConReintento('B_Cliente_Saldo', { cteCodigoIni: c.codigo, cteCodigoFin: c.codigo }, empresa));
+      const r = await consultarConReintento('B_Cliente_Saldo', { cteCodigoIni: c.codigo, cteCodigoFin: c.codigo }, empresa);
+      setFilasPorCod((prev) => ({ ...prev, [c.codigo]: r }));
     } catch (e) {
-      setErrorDet(e instanceof Error ? e.message : 'Error desconocido');
+      setErrorDet(`${c.nombre}: ${e instanceof Error ? e.message : 'Error desconocido'}`);
+      setSeleccionados((prev) => prev.filter((s) => s.codigo !== c.codigo));
     } finally {
-      setCargandoDet(false);
+      setPendientes((n) => n - 1);
     }
   };
+
+  const quitar = (codigo: string) => setSeleccionados((prev) => prev.filter((s) => s.codigo !== codigo));
 
   // Si se llega desde la vista de todos los saldos, abre directo el cliente elegido.
   useEffect(() => {
@@ -108,7 +118,14 @@ export const BuscadorSaldos: React.FC<{ empresa: Empresa; inicial?: ClienteResum
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const limpiar = () => { setQ(''); setCliente(null); setFilas(null); setErrorDet(null); setAbierto(true); };
+  const limpiar = () => { setQ(''); setSeleccionados([]); setErrorDet(null); setAbierto(true); };
+
+  const cliente = seleccionados.length === 1 ? seleccionados[0] : null;
+  const varios = seleccionados.length > 1;
+  const filas = useMemo<Fila[] | null>(() => {
+    if (!seleccionados.length || seleccionados.some((s) => !filasPorCod[s.codigo])) return null;
+    return seleccionados.flatMap((s) => filasPorCod[s.codigo]);
+  }, [seleccionados, filasPorCod]);
 
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setAbierto(true); setActivo((i) => Math.min(i + 1, sugerencias.length - 1)); }
@@ -129,6 +146,7 @@ export const BuscadorSaldos: React.FC<{ empresa: Empresa; inicial?: ClienteResum
         tipo: tipoDe(f),
         origen: f.FACDOC_REFERENCIANCR ? referenciaCorta(f.FACDOC_REFERENCIANCR) : null,
         ref: referenciaCorta(f.FACDOC_REFERENCIA || f.CXCSLD_REFERENCIA || ''),
+        cliente: f.CTECLI_CODIGO_K,
         udn: f.SYSUDN_CODIGO_K,
         fecha: f.CXCSLD_FECHA,
         vence: f.CXCSLD_FECHAVEN,
@@ -174,11 +192,11 @@ export const BuscadorSaldos: React.FC<{ empresa: Empresa; inicial?: ClienteResum
 
   return (
     <div className="flex flex-col gap-5">
-      <div ref={caja} className={cx('relative mx-auto w-full max-w-2xl', !cliente && 'mt-6')}>
-        {!cliente && (
+      <div ref={caja} className={cx('relative mx-auto w-full max-w-2xl', !seleccionados.length && 'mt-6')}>
+        {!seleccionados.length && (
           <div className="text-center mb-4">
             <h2 className="text-xl font-normal tracking-tight text-slate-900">Consulta de cuentas por cobrar</h2>
-            <p className="text-xs text-slate-500 mt-1">Busca por razón social o código de cliente · {empresa}</p>
+            <p className="text-xs text-slate-500 mt-1">Busca por razón social o código de cliente; puedes agregar varios · {empresa}</p>
           </div>
         )}
         <div className={cx('flex items-center gap-3 bg-white border rounded-full px-5 py-3 shadow-xs transition-shadow', abierto ? 'border-blue-500 shadow-md' : 'border-slate-200 hover:shadow-md')}>
@@ -189,12 +207,24 @@ export const BuscadorSaldos: React.FC<{ empresa: Empresa; inicial?: ClienteResum
             onFocus={() => setAbierto(true)}
             onKeyDown={onKey}
             disabled={!catalogo}
-            placeholder={cargandoCat ? 'Cargando clientes (la primera vez tarda unos segundos)…' : 'Buscar por razón social o código de cliente'}
+            placeholder={cargandoCat ? 'Cargando clientes (la primera vez tarda unos segundos)…' : seleccionados.length ? 'Agregar otro cliente…' : 'Buscar por razón social o código de cliente'}
             className="flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
             role="combobox" aria-expanded={abierto} aria-controls="lista-clientes" aria-autocomplete="list"
           />
-          {q && <button onClick={limpiar} aria-label="Limpiar" className="text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-4 h-4" /></button>}
+          {(q || seleccionados.length > 0) && <button onClick={limpiar} aria-label="Limpiar todo" title="Quitar todos" className="text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-4 h-4" /></button>}
         </div>
+
+        {seleccionados.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {seleccionados.map((s) => (
+              <span key={s.codigo} className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 text-blue-900 pl-3 pr-1.5 py-1 text-xs font-medium">
+                <span className="max-w-56 truncate">{s.nombre}</span>
+                <span className="text-blue-900/50">{s.codigo}</span>
+                <button onClick={() => quitar(s.codigo)} aria-label={`Quitar ${s.nombre}`} className="rounded-full p-0.5 hover:bg-blue-100 cursor-pointer"><X className="w-3 h-3" /></button>
+              </span>
+            ))}
+          </div>
+        )}
 
         {abierto && catalogo && (
           <ul id="lista-clientes" role="listbox" className="absolute z-30 mt-2 w-full overflow-hidden rounded-3xl border border-slate-200 bg-white py-2 shadow-lg">
@@ -234,13 +264,13 @@ export const BuscadorSaldos: React.FC<{ empresa: Empresa; inicial?: ClienteResum
 
       <ErrorBox message={errorCat} />
       <ErrorBox message={errorDet} />
-      {cargandoDet && <p className="text-center text-sm text-slate-500"><Loader2 className="inline w-4 h-4 animate-spin mr-2" />Consultando saldo de {cliente?.nombre}…</p>}
+      {pendientes > 0 && <p className="text-center text-sm text-slate-500"><Loader2 className="inline w-4 h-4 animate-spin mr-2" />Consultando saldo de {pendientes} cliente{pendientes > 1 ? 's' : ''}…</p>}
 
-      {cliente && analisis && (
+      {seleccionados.length > 0 && analisis && (
         <>
           <div className="rounded-3xl bg-blue-900 p-5 text-white">
-            <p className="text-[11px] font-medium uppercase tracking-widest text-brand-orange mb-2">Cliente {cliente.codigo} · {empresa}</p>
-            <h2 className="text-lg font-normal tracking-tight">{cliente.nombre}</h2>
+            <p className="text-[11px] font-medium uppercase tracking-widest text-brand-orange mb-2">{varios ? `${seleccionados.length} clientes` : `Cliente ${seleccionados[0].codigo}`} · {empresa}</p>
+            <h2 className="text-lg font-normal tracking-tight">{varios ? 'Consolidado de clientes seleccionados' : seleccionados[0].nombre}</h2>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-8 gap-y-2">
               <div><p className="text-xs text-white/50 mb-0.5">{analisis.aFavor > 0 ? 'Saldo por cobrar neto' : 'Saldo por cobrar'}</p><p className="font-mono tabular-nums text-2xl font-semibold">{currencyFmt.format(analisis.total)}</p></div>
               <div><p className="text-xs text-white/50 mb-0.5">Cartera vencida</p><p className={cx('font-mono tabular-nums text-base', analisis.vencido > 0 ? 'text-brand-orange' : 'text-emerald-300')}>{currencyFmt.format(analisis.vencido)}</p></div>
@@ -268,10 +298,37 @@ export const BuscadorSaldos: React.FC<{ empresa: Empresa; inicial?: ClienteResum
                 </div>
               </Panel>
 
+              {varios && (
+                <div>
+                  <h3 className="text-sm font-medium text-slate-900 mb-2">Resumen por cliente</h3>
+                  <TableWrap maxH="max-h-72">
+                    <thead><tr><Th>Cliente</Th><Th right>Facturas</Th><Th right>Mora máx.</Th><Th right>Vencido</Th><Th right>Saldo</Th></tr></thead>
+                    <tbody>
+                      {seleccionados.map((s) => {
+                        const ds = analisis.docs.filter((d) => d.cliente === s.codigo);
+                        const nc = analisis.notas.filter((d) => d.cliente === s.codigo).reduce((t, d) => t + d.saldo, 0);
+                        const saldo = Math.max(ds.reduce((t, d) => t + d.saldo, 0) - nc, 0);
+                        const venc = ds.filter((d) => d.dias > 0).reduce((t, d) => t + d.saldo, 0);
+                        const mora = ds.length ? Math.max(...ds.map((d) => d.dias)) : 0;
+                        return (
+                          <tr key={s.codigo} className="hover:bg-slate-50">
+                            <Td><span className="font-medium">{s.nombre}</span> <span className="text-[11px] text-slate-400">{s.codigo}</span></Td>
+                            <Td right mono>{ds.length}</Td>
+                            <Td right mono className={mora > 0 ? 'text-orange-600' : 'text-slate-300'}>{mora > 0 ? `${mora} d` : '–'}</Td>
+                            <Td right mono className={venc > 0 ? 'text-red-600' : 'text-slate-300'}>{venc > 0 ? currencyFmt.format(venc) : '–'}</Td>
+                            <Td right mono className="font-semibold">{currencyFmt.format(saldo)}</Td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </TableWrap>
+                </div>
+              )}
+
               <div>
                 <h3 className="text-sm font-medium text-slate-900 mb-2">Detalle de facturas pendientes</h3>
                 <TableWrap maxH="max-h-96">
-                  <thead><tr><Th>Folio</Th><Th>Unidad</Th><Th>Emisión</Th><Th>Vence</Th><Th right>Mora</Th><Th right>Importe</Th><Th right>Ya abonado</Th><Th right>Saldo</Th></tr></thead>
+                  <thead><tr><Th>Folio</Th>{varios && <Th>Cliente</Th>}<Th>Unidad</Th><Th>Emisión</Th><Th>Vence</Th><Th right>Mora</Th><Th right>Importe</Th><Th right>Ya abonado</Th><Th right>Saldo</Th></tr></thead>
                   <tbody>
                     {analisis.docs.map((d, i) => (
                       <tr key={`${d.ref}-${i}`} className="hover:bg-slate-50">
@@ -279,6 +336,7 @@ export const BuscadorSaldos: React.FC<{ empresa: Empresa; inicial?: ClienteResum
                           {d.ref}
                           {d.tipo === 'REFACTURA' && <span className="ml-2 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-medium text-violet-700" title={d.origen ? `Sustituye a ${d.origen}` : 'Refactura'}>Refactura{d.origen ? ` de ${d.origen}` : ''}</span>}
                         </Td>
+                        {varios && <Td className="text-slate-600">{seleccionados.find((s) => s.codigo === d.cliente)?.nombre ?? d.cliente}</Td>}
                         <Td className="text-slate-500">{d.udn}</Td>
                         <Td className="whitespace-nowrap text-slate-500">{dateFmt(d.fecha)}</Td>
                         <Td className="whitespace-nowrap text-slate-500">{dateFmt(d.vence)}</Td>
@@ -313,7 +371,7 @@ export const BuscadorSaldos: React.FC<{ empresa: Empresa; inicial?: ClienteResum
                 </div>
               )}
 
-              <Panel title="Gestión de cobranza" subtitle="Recordatorio de pago listo para enviar, con las facturas vencidas del cliente.">
+              {cliente && <Panel title="Gestión de cobranza" subtitle="Recordatorio de pago listo para enviar, con las facturas vencidas del cliente.">
                 <textarea readOnly value={mensaje} rows={Math.min(14, mensaje.split('\n').length + 1)} className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 focus:outline-none" />
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button onClick={copiar} className="inline-flex items-center gap-2 rounded-xl bg-blue-900 hover:bg-blue-950 px-4 py-2 text-xs font-medium text-white cursor-pointer">
@@ -323,11 +381,11 @@ export const BuscadorSaldos: React.FC<{ empresa: Empresa; inicial?: ClienteResum
                     <Send className="w-4 h-4" />Abrir en WhatsApp
                   </a>
                 </div>
-              </Panel>
+              </Panel>}
             </>
           )}
 
-          {filas && filas.length > 0 && <HistorialCliente key={cliente.codigo} filas={filas} />}
+          {cliente && filas && filas.length > 0 && <HistorialCliente key={cliente.codigo} filas={filas} />}
         </>
       )}
     </div>
